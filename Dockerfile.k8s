@@ -8,7 +8,7 @@
 # ---------------------------------------------------------------------------
 # Stage 1: Python dependency builder
 # ---------------------------------------------------------------------------
-FROM python:3.12-slim AS builder
+FROM python:3.15-slim AS builder
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
@@ -42,7 +42,7 @@ RUN python /tmp/python_third_party_notices.py --output /opt/licenses/THIRD_PARTY
 # ---------------------------------------------------------------------------
 # Stage 2: Common runtime base
 # ---------------------------------------------------------------------------
-FROM python:3.12-slim AS runtime-base
+FROM python:3.15-slim AS runtime-base
 
 # Provenance. Pass GIT_REVISION and BUILD_DATE so an image traces back to a commit:
 #   docker build --build-arg GIT_REVISION=$(git rev-parse HEAD) \
