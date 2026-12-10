@@ -79,6 +79,15 @@ TEX_JAVA_SCOPE = MCPProductScope(
 )
 
 
+CELLS_JAVA_SCOPE = MCPProductScope(
+    product_id="aspose.cells",
+    language="java",
+    title="Aspose.Cells for Java",
+    product_aliases=frozenset({"aspose.cells", "cells", "aspose cells"}),
+    language_aliases=WORDS_JAVA_SCOPE.language_aliases,
+)
+
+
 @dataclass(frozen=True, slots=True)
 class MCPProductGroup:
     """An endpoint grouping; its identity is never sent to retrieval stores."""

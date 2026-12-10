@@ -14,6 +14,10 @@ and the project follows [Semantic Versioning](https://semver.org/).
 - `/tex/java/mcp/v1/streamable-http` product-scoped MCP endpoint (Aspose.TeX for
   Java; aliases `java`, `jvm`). Content comes from the separately registered
   `aspose.tex.java` plugin.
+- `/cells/java/mcp/v1/streamable-http` product-scoped MCP endpoint (Aspose.Cells for
+  Java; aliases `java`, `jvm`). Content comes from the separately registered
+  `aspose.cells.java` plugin. Not a built-in Total/Java member; a deployment adds it
+  through the catalog's `aspose.total.java` composition.
 - `/total/java/mcp/v1/streamable-http`: Total/Java grouping of Words/Java and TeX/Java
   (hard-coded members, or the deployment catalog's `aspose.total.java` composition).
 
