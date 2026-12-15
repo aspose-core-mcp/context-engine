@@ -187,6 +187,7 @@ mcpGateway:
       - "/tex/net/mcp"
       - "/words/net/mcp"
       - "/words/cpp/mcp"
+      - "/cells/cpp/mcp"
       - "/tex/cpp/mcp"
       - "/total/cpp/mcp"
       - "/mcp"
