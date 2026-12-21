@@ -97,6 +97,33 @@ CELLS_NET_SCOPE = MCPProductScope(
 )
 
 
+WORDS_JAVA_SCOPE = MCPProductScope(
+    product_id="aspose.words",
+    language="java",
+    title="Aspose.Words for Java",
+    product_aliases=WORDS_NET_SCOPE.product_aliases,
+    language_aliases=frozenset({"java", "jvm"}),
+)
+
+
+TEX_JAVA_SCOPE = MCPProductScope(
+    product_id="aspose.tex",
+    language="java",
+    title="Aspose.TeX for Java",
+    product_aliases=TEX_NET_SCOPE.product_aliases,
+    language_aliases=WORDS_JAVA_SCOPE.language_aliases,
+)
+
+
+CELLS_JAVA_SCOPE = MCPProductScope(
+    product_id="aspose.cells",
+    language="java",
+    title="Aspose.Cells for Java",
+    product_aliases=frozenset({"aspose.cells", "cells", "aspose cells"}),
+    language_aliases=WORDS_JAVA_SCOPE.language_aliases,
+)
+
+
 @dataclass(frozen=True, slots=True)
 class MCPProductGroup:
     """An endpoint grouping; its identity is never sent to retrieval stores."""
@@ -138,6 +165,14 @@ TOTAL_CPP_SCOPE = MCPProductGroup(
     language="cpp",
     title="Aspose.Total for C++ (Words and TeX)",
     members=(WORDS_CPP_SCOPE, TEX_CPP_SCOPE),
+)
+
+
+TOTAL_JAVA_SCOPE = MCPProductGroup(
+    product_id="aspose.total",
+    language="java",
+    title="Aspose.Total for Java (Words and TeX)",
+    members=(WORDS_JAVA_SCOPE, TEX_JAVA_SCOPE),
 )
 
 
@@ -187,4 +222,28 @@ if _catalog_path:
     TOTAL_CPP_SCOPE = MCPProductGroup(
         product_id="aspose.total", language="cpp", title="Aspose.Total for C++",
         members=tuple(_cpp_members),
+    )
+
+    # Total/Java: members come from the deployment's aspose.total.java composition.
+    _java_composition = _catalog.compositions.get("aspose.total.java")
+    if _java_composition is not None and _java_composition.language != "java":
+        raise ValueError("The Total/Java endpoint requires a Java composition")
+    _java_members = []
+    for _plugin_id in (_java_composition.members if _java_composition is not None else []):
+        _plugin = _catalog.extractor(_plugin_id)
+        _name = _plugin.product_id.removeprefix("aspose.")
+        _java_members.append(
+            MCPProductScope(
+                product_id=_plugin.product_id,
+                language=_plugin.language,
+                title=_plugin.title,
+                product_aliases=frozenset({_plugin.product_id, _name, f"aspose {_name}"}),
+                language_aliases=WORDS_JAVA_SCOPE.language_aliases,
+            )
+        )
+    TOTAL_JAVA_SCOPE = MCPProductGroup(
+        product_id="aspose.total",
+        language="java",
+        title="Aspose.Total for Java",
+        members=tuple(_java_members),
     )

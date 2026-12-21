@@ -7,7 +7,26 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
 - Add scoped Words/TeX C++ MCP endpoints and the catalog-driven Total C++ composition, with ingress coverage and endpoint regression tests.
+
+- `/words/java/mcp/v1/streamable-http` product-scoped MCP endpoint (Aspose.Words
+  for Java; aliases `java`, `jvm`). Content comes from a separately registered plugin.
+- `/tex/java/mcp/v1/streamable-http` product-scoped MCP endpoint (Aspose.TeX for
+  Java; aliases `java`, `jvm`). Content comes from the separately registered
+  `aspose.tex.java` plugin.
+- `/cells/java/mcp/v1/streamable-http` product-scoped MCP endpoint (Aspose.Cells for
+  Java; aliases `java`, `jvm`). Content comes from the separately registered
+  `aspose.cells.java` plugin. Not a built-in Total/Java member; a deployment adds it
+  through the catalog's `aspose.total.java` composition.
+- `/total/java/mcp/v1/streamable-http`: Total/Java grouping of Words/Java and TeX/Java
+  (hard-coded members, or the deployment catalog's `aspose.total.java` composition).
+
+### Changed
+
+- Retrieval profiles accept Java package identities (`com.<product>.`) for
+  preferred symbols, in addition to `<product>.`.
 
 ## [0.1.0] - 2026-09-15
 
