@@ -61,6 +61,15 @@ WORDS_CPP_SCOPE = MCPProductScope(
 )
 
 
+CELLS_CPP_SCOPE = MCPProductScope(
+    product_id="aspose.cells",
+    language="cpp",
+    title="Aspose.Cells for C++",
+    product_aliases=frozenset({"aspose.cells", "cells", "aspose cells"}),
+    language_aliases=WORDS_CPP_SCOPE.language_aliases,
+)
+
+
 TEX_NET_SCOPE = MCPProductScope(
     product_id="aspose.tex",
     language="net",

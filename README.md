@@ -110,6 +110,7 @@ The engine derives from the MIT-licensed Aspose Context Engine / ADCS project. H
 With the appropriate C++ plugins registered, this engine supports:
 
 - `/words/cpp/mcp/v1/streamable-http`: Aspose.Words for C++.
+- `/cells/cpp/mcp/v1/streamable-http`: Aspose.Cells for C++.
 - `/tex/cpp/mcp/v1/streamable-http`: Aspose.TeX for C++.
 - `/total/cpp/mcp/v1/streamable-http`: the configured `aspose.total.cpp` composition.
 
