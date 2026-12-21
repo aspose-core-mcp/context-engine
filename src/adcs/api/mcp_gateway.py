@@ -45,8 +45,9 @@ from adcs.api.metrics import InMemoryMetrics
 from adcs.indexing.symbol_resolution import SymbolNotFoundError
 from adcs.mcp.product_scope import (
     CELLS_CPP_SCOPE,
-    TEX_NET_SCOPE,
+    CELLS_NET_SCOPE,
     TEX_CPP_SCOPE,
+    TEX_NET_SCOPE,
     TOTAL_CPP_SCOPE,
     TOTAL_NET_SCOPE,
     WORDS_CPP_SCOPE,
@@ -173,6 +174,7 @@ async def mcp_sse_call_tool(
 @router.get("/total/cpp/mcp/v1/streamable-http")
 @router.get("/tex/cpp/mcp/v1/streamable-http")
 @router.get("/total/net/mcp/v1/streamable-http")
+@router.get("/cells/net/mcp/v1/streamable-http")
 @router.get("/tex/net/mcp/v1/streamable-http")
 @router.get("/words/net/mcp/v1/streamable-http")
 @router.get("/cells/cpp/mcp/v1/streamable-http")
@@ -231,6 +233,15 @@ async def total_net_streamable_http(
     request: Request,
 ) -> Response:
     request.state.mcp_product_scope = TOTAL_NET_SCOPE
+    return await mcp_streamable_http_jsonrpc(request_payload=request_payload, request=request)
+
+
+@router.post("/cells/net/mcp/v1/streamable-http", response_model=None)
+async def cells_net_streamable_http(
+    request_payload: MCPStreamableHttpRequest,
+    request: Request,
+) -> Response:
+    request.state.mcp_product_scope = CELLS_NET_SCOPE
     return await mcp_streamable_http_jsonrpc(request_payload=request_payload, request=request)
 
 

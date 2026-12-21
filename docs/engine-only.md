@@ -83,3 +83,11 @@ An empty catalog does not disable compatibility routes or erase indexed data. Wi
 ## Validation boundaries
 
 `tests/test_engine_only_catalog.py` exercises empty startup and external registration without product implementations. Product integration suites may skip when external plugins are absent. Run those suites with your pinned plugins and validate actual retrieved citations before releasing a product deployment.
+
+## Cells for .NET
+
+Connect an MCP Streamable HTTP client to `/cells/net/mcp/v1/streamable-http`.
+The endpoint fixes tool calls to `aspose.cells` and `net` and rejects conflicting
+product or language arguments. Configure the deployment catalog above to load
+the Cells retrieval profile. Ingest and publish Cells content separately.
+This route does not change default Total membership.
