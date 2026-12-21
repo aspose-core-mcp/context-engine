@@ -49,7 +49,11 @@ def _store():
             ApiRefSymbol(
                 snapshot_id=snapshot, product="aspose.words", language=language,
                 version="25.1", locale="en", kind="method", member_fqn=f"{fqn}.Save",
-                name="Save", parent_fqn=fqn, signature=("void Aspose::Words::Document::Save(System::String fileName)" if language == "cpp" else "public void Save(string fileName)"),
+                name="Save", parent_fqn=fqn, signature=(
+                    "void Aspose::Words::Document::Save(System::String fileName)"
+                    if language == "cpp"
+                    else "public void Save(string fileName)"
+                ),
                 summary="Saves the document.",
                 canonical_url=f"https://reference.aspose.com/words/{language}/document/",
                 is_deprecated=False, payload={},
@@ -123,7 +127,9 @@ def test_structured_tools_return_only_cpp_and_resolve_partial_names():
     client = _client(store=_store())
     content = _call(client, "get_symbol", {"symbol_fqn": "Document.Save"})
     overloads = content["result"]["structuredContent"]["overloads"]
-    assert [o["signature"] for o in overloads] == ["void Aspose::Words::Document::Save(System::String fileName)"]
+    assert [o["signature"] for o in overloads] == [
+        "void Aspose::Words::Document::Save(System::String fileName)"
+    ]
     members = _call(client, "list_members", {"parent_fqn": "Aspose.Words.Document"})
     assert [m["signature"] for m in members["result"]["structuredContent"]["members"]] == [
         "void Aspose::Words::Document::Save(System::String fileName)"
