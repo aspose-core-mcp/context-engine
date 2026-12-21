@@ -9,6 +9,8 @@ and the project follows [Semantic Versioning](https://semver.org/).
 
 ### Added
 
+- Add scoped Words/TeX C++ MCP endpoints and the catalog-driven Total C++ composition, with ingress coverage and endpoint regression tests.
+
 - `/words/java/mcp/v1/streamable-http` product-scoped MCP endpoint (Aspose.Words
   for Java; aliases `java`, `jvm`). Content comes from a separately registered plugin.
 - `/tex/java/mcp/v1/streamable-http` product-scoped MCP endpoint (Aspose.TeX for

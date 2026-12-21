@@ -147,8 +147,10 @@ def test_public_tools_receive_java_scope_without_language_fallback():
 
 @pytest.mark.parametrize("path", [WORDS_JAVA_ENDPOINT, TEX_JAVA_ENDPOINT])
 def test_other_java_product_endpoints_cannot_reach_cells_content(path):
-    content = _call(_client(store=_store()), "get_symbol", {"symbol_fqn": "com.aspose.cells.Workbook"},
-                    path=path)["result"]["structuredContent"]
+    content = _call(
+        _client(store=_store()), "get_symbol",
+        {"symbol_fqn": "com.aspose.cells.Workbook"}, path=path,
+    )["result"]["structuredContent"]
     assert not content["found"]
 
 
