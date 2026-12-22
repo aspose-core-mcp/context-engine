@@ -4,6 +4,11 @@ A short map of the helper scripts in this repository, grouped by purpose. Paths 
 
 Generated reports are written under `reports/` (and some artifacts under `artifacts/`).
 
+## Documentation checks
+
+- `scripts/checks/docs/check_docs.py` (`make docs-check`)
+  - Offline local-link, Markdown heading/formatting, and MCP endpoint-table checks for root, `docs/`, and `infra/` Markdown. See the [documentation index](../docs/README.md#keeping-documentation-current) for boundaries.
+
 ## Workspace bootstrap
 - `scripts/bootstrap/workspace/setup_python_env.sh` (`make setup-python-env`)
   - Creates `.venv` if it is missing, upgrades `pip`/`setuptools`/`wheel`, and installs the project in editable mode with the `dev` extras.

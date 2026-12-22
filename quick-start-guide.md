@@ -2,7 +2,7 @@
 
 ## Choose a starting point
 
-For a product server with its plugin already registered, use [Words/.NET server](https://github.com/aspose-words-mcp/net-server), [TeX/.NET server](https://github.com/aspose-tex-mcp/net-server), or [Total/.NET server](https://github.com/aspose-total-mcp/net-server) for Words and TeX together. Follow that repository's setup, ingestion, and client guides. These helpers use host Python environments; they do not provision runtime stores or publish a corpus automatically.
+Choose your product and platform from the [product directory](docs/product-repositories.md): Words, TeX, Cells, or Total for .NET, C++, or Java. Follow that server's setup, ingestion, and client instructions. Its pinned components and registration catalog do not automatically provision runtime stores or publish a corpus.
 
 Continue below for shared-engine development or a custom deployment.
 
@@ -35,9 +35,4 @@ For containers on a Linux VM, use [deployment setup](docs/linux-vm-deployment.md
 
 After plugin installation and publication, send requests to your configured endpoint. Configure client authentication according to [deployment guidance](DEPLOYMENT.md). Product-scoped MCP route details are documented in [MCP-SERVER.md](MCP-SERVER.md).
 
-[aspose-words-mcp/net-server](https://github.com/aspose-words-mcp/net-server) — product deployment guide.
-[aspose-words-mcp/net-client-copilot-agent](https://github.com/aspose-words-mcp/net-client-copilot-agent) — Copilot client setup.
-
-[TeX/.NET server client setup](https://github.com/aspose-tex-mcp/net-server/blob/main/docs/clients.md) — generic MCP configuration for TeX.
-
-[Total/.NET client setup](https://github.com/aspose-total-mcp/net-server/blob/main/docs/clients.md) — query Words and TeX through one aggregate endpoint.
+Use the selected server's client guide for product-specific configuration. Check an actual query and its citations after publication; successful initialization alone does not prove content is available.

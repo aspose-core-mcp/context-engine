@@ -1,5 +1,7 @@
 # ADCS Showcase: How MCP Eliminates API Hallucinations
 
+> Historical showcase retained for provenance. The examples and scores below are not current deployment acceptance results or a list of installed products. See the [product directory](../product-repositories.md) and validate actual retrieved citations for your deployment.
+
 Real-world examples comparing AI-generated code **with** and **without** ADCS MCP documentation access across 5 Aspose products.
 
 ## Articles

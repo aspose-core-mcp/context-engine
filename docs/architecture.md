@@ -51,6 +51,9 @@ ADCS separates concerns across three execution planes, each scaled and operated 
 
 ## Layered Data Flow
 
+New deployments use [external product plugins](engine-only.md) for extraction, then the engine's normalization, staging, and publication pipeline. The source-submodule flow below describes the retained legacy ingestion path; source availability is not a product support matrix. See the [MCP reference](../MCP-SERVER.md#product-endpoints) for implemented routes.
+
+
 ```
 Layer 0: Raw Sources         (git submodules: source-repo-apiref/, source-repo-docs/)
    ↓ ingestion orchestrator

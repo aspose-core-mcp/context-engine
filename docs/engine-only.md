@@ -10,15 +10,9 @@ The default `config/product-platform-plugins.json` is intentionally empty. Plugi
 
 ## Choose a deployment or plugin
 
-| Product | Plugin | Preconfigured server | Retrieval policy |
-| --- | --- | --- | --- |
-| Words/.NET | [net-plugin](https://github.com/aspose-words-mcp/net-plugin) | [net-server](https://github.com/aspose-words-mcp/net-server) | Plugin-supplied profile |
-| TeX/.NET | [net-plugin](https://github.com/aspose-tex-mcp/net-plugin) | [net-server](https://github.com/aspose-tex-mcp/net-server) | Default engine behavior; no profile |
-| Total/.NET (Words + TeX) | Both plugins above | [net-server](https://github.com/aspose-total-mcp/net-server) | Each member retains its own policy |
+Choose a platform and product in the [product directory](product-repositories.md). Server repositories supply their own catalogs and setup/ingestion wrappers; use those guides for their workspace, interpreter, source, and example-cache paths. The shared engine's empty default catalog needs no changes.
 
-> **Using one of these server repositories?** Its deployment catalog already registers the required plugins and, for Total, the composition. Follow that server's setup and ingestion guides instead of repeating the manual registration below. The shared engine's empty default catalog needs no changes.
-
-The individual Words and TeX servers use `engine/` as the ingestion workspace. Total uses separate `workspaces/words` and `workspaces/tex` directories because both plugins declare `sources/api-reference`. All three keep each plugin and its Gist cache under `plugins/`. The standalone example below uses a plugin checkout as its workspace. Follow the selected deployment's paths consistently.
+For a custom deployment, use the manual registration example below. Keep member ingestion workspaces separate where manifests use the same relative source paths. Optional retrieval profiles are declared by the selected plugin, not inferred from the product name.
 
 Use a pinned checkout of a plugin implementing `adcs.extraction.v1`. Install its interpreter dependencies in its own environment and prepare source repositories and any Gist cache according to that plugin's guide.
 
@@ -56,7 +50,7 @@ Configure backing stores and embeddings before publication. After validation suc
 
 ## Total composition
 
-The [Total server](https://github.com/aspose-total-mcp/net-server) already supplies `config/total-net.json` and registers it in its catalog's `compositions` array. For a custom deployment, register both plugin manifests and an equivalent composition file:
+Total servers in the [product directory](product-repositories.md) supply deployment-specific compositions. For a custom .NET deployment, register both member plugin manifests and a composition file such as:
 
 ```json
 {
@@ -67,6 +61,8 @@ The [Total server](https://github.com/aspose-total-mcp/net-server) already suppl
 }
 ```
 
+For C++ or Java, use `aspose.total.cpp` / `cpp` or `aspose.total.java` / `java` and member plugin IDs for that same platform. Cells can be added explicitly when its plugin is registered; it is not a built-in Total member.
+
 Composition paths resolve relative to the catalog. Ingest Words and TeX independently into the runtime stores used by serving; do not invoke ingestion for `aspose.total.net`. The composition groups retrieval scopes without creating a third corpus. Use separate workspaces to preserve each plugin's source paths and operation state.
 
 ## Configure serving
@@ -74,20 +70,16 @@ Composition paths resolve relative to the catalog. Ingest Words and TeX independ
 - `ADCS_RETRIEVAL_PLUGIN_CATALOG`: absolute path to the deployment catalog from which optional retrieval profiles are loaded.
 - `ADCS_PRODUCT_PLUGIN_CATALOG`: catalog used for composition configuration by the compatibility MCP scopes.
 
-TeX has no retrieval profile; loading its catalog returns no product-specific profile and uses default engine retrieval behavior. A missing optional profile is not a registration failure.
+A plugin with no declared retrieval profile uses default engine retrieval behavior. Check the selected plugin manifest; profile availability differs by platform. A missing optional profile is not a registration failure.
 
 Set both explicitly to the intended deployment catalog when using these features. Restart services after changing configuration. For containers, the catalog, plugin manifest and optional profile files, source checkout, and interpreter paths must be valid inside the relevant containers; host paths are not automatically available there.
 
-An empty catalog does not disable compatibility routes or erase indexed data. Without an explicit product catalog, legacy Total membership remains unchanged. Plugin registration does not dynamically create new HTTP routes.
+An empty catalog does not disable compatibility routes or erase indexed data. Without an explicit product catalog, Total defaults to Words and TeX for each platform. With a catalog configured, a missing composition produces an empty Total group. Plugin registration does not dynamically create new HTTP routes.
 
 ## Validation boundaries
 
 `tests/test_engine_only_catalog.py` exercises empty startup and external registration without product implementations. Product integration suites may skip when external plugins are absent. Run those suites with your pinned plugins and validate actual retrieved citations before releasing a product deployment.
 
-## Cells for .NET
+## Product endpoints
 
-Connect an MCP Streamable HTTP client to `/cells/net/mcp/v1/streamable-http`.
-The endpoint fixes tool calls to `aspose.cells` and `net` and rejects conflicting
-product or language arguments. Configure the deployment catalog above to load
-the Cells retrieval profile. Ingest and publish Cells content separately.
-This route does not change default Total membership.
+Use the [MCP reference](../MCP-SERVER.md#product-endpoints) for the complete route and identity matrix across .NET, C++, and Java, including Cells. Individual endpoints enforce product/language scope. Publish the corresponding content separately and configure deployment ingress to expose the intended paths.
