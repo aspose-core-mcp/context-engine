@@ -302,3 +302,7 @@ acceptance-gates-preprod:
 	PYTHONPATH=$(PYTHONPATH) python3 ./scripts/checks/quality/run_accuracy_matrix.py --dataset "$(QUALITY_GATES_DATASET)" --corpus "$(QUALITY_GATES_CORPUS)" --stale-corpus "$(QUALITY_GATES_STALE_CORPUS)" --phase preprod --output-json "$(QUALITY_GATES_REPORT_DIR)/accuracy-matrix-preprod.json" --output-log "$(QUALITY_GATES_REPORT_DIR)/accuracy-matrix-preprod.log"
 	$(MAKE) perf-gates-capacity
 	PYTHONPATH=$(PYTHONPATH) python3 ./scripts/checks/quality/build_release_readiness.py --evaluation "$(QUALITY_GATES_REPORT_DIR)/evaluation-summary-preprod.json" --perf "$(QUALITY_GATES_REPORT_DIR)/perf-summary-capacity.json" --phase preprod --output-json "$(QUALITY_GATES_REPORT_DIR)/release-readiness-summary-preprod.json" --output-log "$(QUALITY_GATES_REPORT_DIR)/release-readiness-summary-preprod.log"
+
+.PHONY: docs-check
+docs-check:
+	python3 scripts/checks/docs/check_docs.py

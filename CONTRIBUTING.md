@@ -48,6 +48,7 @@ npm run dev                   # http://localhost:3000
 Run these before opening a pull request:
 
 ```bash
+make docs-check  # local documentation links, formatting, and MCP route coverage
 make lint        # ruff over src/ and tests/
 make typecheck   # mypy over src/
 make test        # pytest; corpus-dependent `live` suites are excluded
@@ -60,6 +61,12 @@ endpoint) with a loaded corpus.
 
 Some tests execute repository scripts that locate the project root through the `.git`
 directory, so run the suite from a git checkout rather than from a source archive.
+
+## Documentation
+
+Use the [documentation index](docs/README.md) to place new material. Keep repository links in the [product directory](docs/product-repositories.md) and endpoint details in the [MCP reference](MCP-SERVER.md). Preserve existing paths where possible. Product-specific setup commands belong in companion repositories.
+
+`make docs-check` is an offline check of root, `docs/`, and `infra/` Markdown links and basic formatting, plus MCP table coverage. It does not validate external services or every Markdown extension. Verify external links and deployment claims separately.
 
 ## Pull requests
 

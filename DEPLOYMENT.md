@@ -18,21 +18,17 @@ The admin UI is optional and has its own frontend environment configuration. Eng
 
 Follow [external-plugin integration](docs/engine-only.md). Container deployments need explicit mounts or image provisioning for the deployment catalog and the external plugin's manifest, optional retrieval profile, interpreter, sources, and Gist cache. The engine images do not bundle product plugins. Ensure API and worker processes see the catalog/profile paths they use.
 
-| Product | Plugin | Server setup |
-| --- | --- | --- |
-| Words/.NET | [net-plugin](https://github.com/aspose-words-mcp/net-plugin) | [net-server](https://github.com/aspose-words-mcp/net-server) |
-| TeX/.NET | [net-plugin](https://github.com/aspose-tex-mcp/net-plugin) | [net-server](https://github.com/aspose-tex-mcp/net-server) |
-| Total/.NET (Words + TeX) | Both plugins above; no Total extractor | [net-server](https://github.com/aspose-total-mcp/net-server) |
+Choose a product/platform in the [product directory](docs/product-repositories.md), then follow its server's setup and ingestion guide. Those repositories supply pinned components and registration catalogs; use their actual workspace layouts and retrieval-profile declarations rather than assuming all plugins behave alike. Keep the shared engine catalog empty.
 
-Each server supplies its registration catalog and launch/ingestion wrappers; no edit to the shared engine catalog is required. Words supplies a retrieval profile; TeX uses default retrieval behavior. These server repositories provide host-Python helpers, not a complete product-specific Compose or Helm deployment. Container deployments still require the mounts and provisioning described above.
+Total uses shared runtime stores but ingests each member independently. Separate workspaces prevent source-path collisions. Total owns no corpus; see [composition configuration](docs/engine-only.md#total-composition) and the [scope reference](MCP-SERVER.md#total-composition).
 
-Total uses one engine and shared runtime stores, with separate product ingestion workspaces (`workspaces/words` and `workspaces/tex`) to prevent source-path collisions. Its catalog registers both plugins and the `aspose.total.net` composition. Ingest each product separately; Total owns no corpus. Follow the [Total ingestion guide](https://github.com/aspose-total-mcp/net-server/blob/main/docs/ingestion.md).
+The optional `docker-compose.cpp-local.yml` is a local C++ development template. It maps PostgreSQL to local port 15432 and the API to 8080. Configure its paths and services for your installation; it does not install external plugins or publish their content.
 
 ## Expose the API
 
-Configure authentication, TLS, and ingress for your environment. Preserve MCP request headers and route paths; SSE requires streaming without proxy response buffering. The VM template binds the API to loopback by default. Do not expose the backing databases directly as part of the client setup.
+Configure TLS, exposed paths, and any gateway authentication for your environment. The engine does not enforce API-key authentication on standard MCP HTTP routes; `ADCS_API_KEY` protects the admin API. If access to MCP must be authenticated, enforce it in your reverse proxy or gateway and configure clients accordingly. See the [MCP access model](MCP-SERVER.md#access-model). Preserve MCP request headers and route paths; SSE requires streaming without proxy response buffering. The VM template binds the API to loopback by default. Do not expose the backing databases directly as part of the client setup.
 
-Verify `/healthz`, authenticated MCP initialization, and real retrieval results with citations after publication. Use your own deployment URL in clients. Historical operational records and sample URLs elsewhere are not a hosted-service commitment.
+Verify `/healthz`, MCP initialization through your configured access layer, and real retrieval results with citations after publication. Check the ingress paths explicitly: an engine route may exist without being exposed by a deployment. Use your own deployment URL in clients. Historical operational records and sample URLs elsewhere are not a hosted-service commitment.
 
 ## Operations
 

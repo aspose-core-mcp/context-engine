@@ -1,4 +1,4 @@
-# ADCS as an MCP Server
+# MCP interfaces and product endpoints
 
 ADCS is a **Model Context Protocol (MCP) server**. AI IDEs and assistants — Claude Code,
 Cursor, Claude Desktop, VS Code, Codex CLI, Qwen Code and any other MCP-compatible
@@ -23,32 +23,36 @@ The HTTP transports are served by the API process (`make run`, the Docker images
 Helm chart). All transports share one tool-dispatch core,
 [`src/adcs/mcp/tool_gateway.py`](src/adcs/mcp/tool_gateway.py).
 
-## Total/.NET deployment
+## Product endpoints
 
-[aspose-total-mcp/net-server](https://github.com/aspose-total-mcp/net-server) registers the Words and TeX .NET plugins and their Total composition. One engine process exposes:
+These are routes implemented by the engine, not a list of hosted services. Each supports GET (SSE) and POST (JSON-RPC). Choose a deployment from the [product directory](docs/product-repositories.md); its pinned engine, installed plugins, published data, and ingress determine what clients can actually use.
 
-| Scope | Streamable HTTP endpoint | MCP server identity |
-| --- | --- | --- |
-| Total (Words + TeX) | `/total/net/mcp/v1/streamable-http` | `aspose-total-net-mcp` |
-| Words | `/words/net/mcp/v1/streamable-http` | `aspose-words-net-mcp` |
-| TeX | `/tex/net/mcp/v1/streamable-http` | `aspose-tex-net-mcp` |
-
-On Total, omitting `product_id` queries both members independently; `aspose.words` or `aspose.tex` selects one. The endpoint enforces .NET scope and rejects other products/languages. `aspose.total` is not a member filter or ingestible product. Aggregate retrieval returns product-specific results rather than merging product identities.
-
-The deployment sets the product and retrieval catalog environment variables through its launch wrapper. A route being defined in the engine does not automatically register or ingest its members. Follow [Total client setup](https://github.com/aspose-total-mcp/net-server/blob/main/docs/clients.md) and verify actual retrieval after both products have been ingested and published. Current Total coverage is Words and TeX only.
-
-## Java deployments
-
-Words/Java, TeX/Java and Cells/Java are served by separate deployments, each registering one Java plugin:
-
-| Scope | Streamable HTTP endpoint | MCP server identity | Deployment |
+| Product | Platform | Streamable HTTP endpoint | MCP server identity |
 | --- | --- | --- | --- |
-| Words/Java | `/words/java/mcp/v1/streamable-http` | `aspose-words-java-mcp` | [aspose-words-mcp/java-server](https://github.com/aspose-words-mcp/java-server) |
-| TeX/Java | `/tex/java/mcp/v1/streamable-http` | `aspose-tex-java-mcp` | [aspose-tex-mcp/java-server](https://github.com/aspose-tex-mcp/java-server) |
-| Cells/Java | `/cells/java/mcp/v1/streamable-http` | `aspose-cells-java-mcp` | [aspose-cells-mcp/java-server](https://github.com/aspose-cells-mcp/java-server) |
-| Total/Java | `/total/java/mcp/v1/streamable-http` | `aspose-total-java-mcp` | [aspose-total-mcp/java-server](https://github.com/aspose-total-mcp/java-server) |
+| Words | .NET | `/words/net/mcp/v1/streamable-http` | `aspose-words-net-mcp` |
+| TeX | .NET | `/tex/net/mcp/v1/streamable-http` | `aspose-tex-net-mcp` |
+| Cells | .NET | `/cells/net/mcp/v1/streamable-http` | `aspose-cells-net-mcp` |
+| Total | .NET | `/total/net/mcp/v1/streamable-http` | `aspose-total-net-mcp` |
+| Words | C++ | `/words/cpp/mcp/v1/streamable-http` | `aspose-words-cpp-mcp` |
+| TeX | C++ | `/tex/cpp/mcp/v1/streamable-http` | `aspose-tex-cpp-mcp` |
+| Cells | C++ | `/cells/cpp/mcp/v1/streamable-http` | `aspose-cells-cpp-mcp` |
+| Total | C++ | `/total/cpp/mcp/v1/streamable-http` | `aspose-total-cpp-mcp` |
+| Words | Java | `/words/java/mcp/v1/streamable-http` | `aspose-words-java-mcp` |
+| TeX | Java | `/tex/java/mcp/v1/streamable-http` | `aspose-tex-java-mcp` |
+| Cells | Java | `/cells/java/mcp/v1/streamable-http` | `aspose-cells-java-mcp` |
+| Total | Java | `/total/java/mcp/v1/streamable-http` | `aspose-total-java-mcp` |
 
-Each endpoint fixes the product and `language="java"` (aliases `java`, `jvm`) and rejects other products and languages. None is a Total/.NET member. Total/Java groups its members like Total/.NET: omitting `product_id` searches every member independently, and selecting one narrows the request. A catalog `aspose.total.java` composition defines its members; without a catalog they are Words/Java and TeX/Java, so a deployment adds Cells/Java through the composition. API identities are Java packages, for example `com.aspose.words.Document.save`, `com.aspose.tex.TeXJob.run` or `com.aspose.cells.Workbook.save`, so retrieval profiles may name preferred symbols with either `<product>.` or `com.<product>.`. A route being defined in the engine does not register or ingest its plugin.
+Individual endpoints select product and language from the route, supply omitted scope arguments, and reject conflicting arguments. Scoped retrieval does not fall back to another language. The shared `/mcp/v1/streamable-http` endpoint retains its general-purpose selection behavior.
+
+Canonical languages are `net`, `cpp`, and `java`. Accepted aliases include `C#`/`.NET`, `C++`, and `jvm`, respectively. See [scope definitions](src/adcs/mcp/product_scope.py) for the complete alias sets. Java API identities use packages such as `com.aspose.words.Document`; retrieval profiles accept preferred symbols under `<product>.` or `com.<product>.` while retaining product and exclusion validation.
+
+### Total composition
+
+Total is a serving group, not an extractor or a separate corpus. Omitting `product_id` queries members independently; specifying a member narrows the request. `aspose.total` is not a member filter. Unfiltered results are grouped by product in the selected language; selecting one member returns the normal single-product response.
+
+Without `ADCS_PRODUCT_PLUGIN_CATALOG`, each Total route defaults to Words and TeX for its platform. With that catalog configured, membership comes from `aspose.total.net`, `aspose.total.cpp`, or `aspose.total.java`; a missing composition produces an empty group rather than restoring default members. Cells is not a built-in Total member. Register compatible member plugins and the composition explicitly when adding it.
+
+Ingest and publish each member separately. An empty catalog does not remove individual routes or erase indexed data, and plugin registration does not create HTTP routes dynamically. See [plugin integration](docs/engine-only.md#total-composition).
 
 ## Custom JSON-RPC implementation — by design
 
@@ -68,7 +72,7 @@ the modules above are the server.
 
 | Revision | Notes |
 |----------|-------|
-| `2025-11-25` | Latest |
+| `2025-11-25` | Default primary revision in this engine |
 | `2025-06-18` | Stable |
 | `2024-11-05` | Backwards compatibility |
 
@@ -90,8 +94,8 @@ Five core tools are always available:
 | `list_latest_release_features` | New features, improvements and migration hints from the latest (or a given) release. | `POST /v1/releases:latest` |
 
 Four more tools are backed by the structured API-reference symbol store in PostgreSQL.
-Enable it with `APIREF_STRUCTURED_STORE_ENABLED=true`; without it, calls to these tools
-return an error saying the store is not configured:
+Enable it with `APIREF_STRUCTURED_STORE_ENABLED=true`; when the service is not configured,
+these tools are omitted from the advertised tool list. Direct calls cannot use an absent store:
 
 | Tool | What it does | REST counterpart |
 |------|--------------|------------------|
@@ -109,7 +113,7 @@ semantics and error model.
 Claude Code:
 
 ```bash
-claude mcp add --transport http aspose-docs https://mcp.aspose.com/mcp/v1/streamable-http
+claude mcp add --transport http aspose-docs https://YOUR_MCP_HOST/mcp/v1/streamable-http
 ```
 
 Cursor (`.cursor/mcp.json`) and other clients that accept a JSON server list:
@@ -118,19 +122,19 @@ Cursor (`.cursor/mcp.json`) and other clients that accept a JSON server list:
 {
   "mcpServers": {
     "aspose-docs": {
-      "url": "https://mcp.aspose.com/mcp/v1/streamable-http"
+      "url": "https://YOUR_MCP_HOST/mcp/v1/streamable-http"
     }
   }
 }
 ```
 
-For a self-hosted instance, replace the URL with `http://<host>:8080/mcp/v1/streamable-http`,
+Replace `YOUR_MCP_HOST` with your deployment host and choose the route from the table above.
+For local development, use `http://<host>:8080/mcp/v1/streamable-http`,
 or run the stdio server locally with `"command": "adcs-mcp-stdio"`. The admin console's
 **Integrations** page generates ready-to-paste configurations for several clients.
 
 ## Access model
 
-The MCP tools are part of the public, read-only API: no authentication is required, and
-abuse protection is configurable (`ADCS_ABUSE_GUARD_MODE`). Write operations are never
-exposed over the standard MCP server; they exist only in the admin API (`x-api-key`) and
-in the feature-flagged WebMCP adapter, which requires explicit confirmation.
+The engine's standard MCP HTTP handlers do not enforce an API key. A deployment may add authentication at its reverse proxy or gateway; configure the client for that layer's requirements. `ADCS_API_KEY` is for the admin API, not a built-in MCP bearer token. Abuse protection is configured through `ADCS_ABUSE_GUARD_MODE`.
+
+Standard MCP tools are read-only. Administrative writes use separate admin API authentication (`x-api-key`); the feature-flagged WebMCP write adapter also requires explicit confirmation. See [deployment access guidance](DEPLOYMENT.md#expose-the-api) and [RBAC](docs/rbac-and-audit.md).
