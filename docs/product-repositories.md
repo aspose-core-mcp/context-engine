@@ -25,7 +25,11 @@ Cells client links mentioned by some companion READMEs were not verified in the 
 
 ## Total composition and component pins
 
-The reviewed Total server READMEs describe Words and TeX for their respective platform. Consult each server's current catalog for its deployed membership. Cells has individual routes; adding it to Total requires an explicit composition change. See the [engine composition rules](../MCP-SERVER.md#total-composition).
+The Total/.NET deployment registers Words, TeX, and Cells in its deployment catalog. The C++ and Java Total server READMEs reviewed on 2026-12-21 describe Words and TeX for those platforms. Consult each server's current catalog and pinned revision for actual membership.
+
+The .NET expansion is a [deployment composition change](https://github.com/aspose-total-mcp/net-server/pull/1), not a change to the engine's built-in defaults. Without a product catalog, the engine still defaults to Words and TeX. Cells has individual routes on all three platforms; adding it to another Total deployment requires an explicit composition change. See the [engine composition rules](../MCP-SERVER.md#total-composition).
+
+On the updated Total/.NET deployment, an unfiltered call returns three product groups; `product_id=aspose.cells` selects Cells alone. Clients must not assume two groups. A merged configuration does not establish live availability: the deployment must update its pins, publish Cells content, restart with the catalog, and validate retrieved citations. See the [Total/.NET rollout guide](https://github.com/aspose-total-mcp/net-server/blob/main/docs/public-release.md#cells-rollout-and-rollback).
 
 Server repositories pin component commits. A merge into engine `main` does not update those pins or deploy a server. Review and validate the server's component updates separately. Setup and fixture checks do not download all source corpora, provision stores, or prove successful publication.
 
