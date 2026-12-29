@@ -11,6 +11,7 @@ from typing import Protocol
 
 from adcs.retrieval.filter_resolver import normalize_version_hint
 from adcs.retrieval.models import QueryPlan
+from adcs.retrieval.profiles import profile_for
 from adcs.retrieval.release_catalog import ReleaseCatalog
 from adcs.retrieval.retrieval_models import HybridCandidate
 from adcs.retrieval.task_relevance import api_task_relevant, preferred_api
@@ -193,6 +194,14 @@ def _compute_rerank_score(
         + freshness_score
         + lane_agreement_bonus
     )
+    meta = candidate.metadata
+    if meta.source_kind == "docs" and plan.intent != "release_notes":
+        profile = profile_for(meta.product_id, meta.programming_language)
+        if profile and meta.canonical_url in profile.guide_urls(plan.normalized_query):
+            # Prefer an indexed worked example over a similarly ranked API declaration.
+            score += 0.35
+            if meta.executable_snippets:
+                score += 0.15
     if preferred_api(plan, candidate):
         score += 0.30
     elif not api_task_relevant(plan, candidate):

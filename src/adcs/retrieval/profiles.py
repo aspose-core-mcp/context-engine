@@ -45,6 +45,7 @@ class RetrievalRule(BaseModel):
     any_terms: list[str] = Field(default_factory=list, max_length=12)
     any_phrases: list[str] = Field(default_factory=list, max_length=12)
     exclude_terms: list[str] = Field(default_factory=list, max_length=30)
+    preferred_doc_urls: list[str] = Field(default_factory=list, max_length=4)
     preferred_symbols: list[str] = Field(min_length=1, max_length=4)
 
     def matches(self, query: str) -> bool:
@@ -108,11 +109,25 @@ class RetrievalProfile(BaseModel):
             for symbol in rule.preferred_symbols
         ))[:8]
 
+    def guide_urls(self, query: str) -> tuple[str, ...]:
+        # Do not redirect an explicit C++ member request to a general guide.
+        if not any(rule.preferred_doc_urls for rule in self.rules):
+            return ()
+        # A product label alone (e.g. "Aspose.Cells for C++") is not a member.
+        query = re.sub(r"\b" + re.escape(self.product_id) + r"\b(?!\.)", "", query, flags=re.I)
+        if "::" in query or re.search(r"\b[A-Za-z_]\w*\.[A-Za-z_]\w*", query):
+            return ()
+        return tuple(dict.fromkeys(
+            url for rule in self.rules if rule.preferred_doc_urls and rule.matches(query)
+            for url in rule.preferred_doc_urls
+        ))[:8]
+
     def explain(self, query: str) -> dict[str, object]:
         return {"profile_id": self.profile_id, "version": self.version,
                 "excluded_namespaces": list(self.excluded_namespaces),
                 "matched_rules": [r.rule_id for r in self.rules if r.matches(query)],
-                "preferred_symbols": list(self.targets(query))}
+                "preferred_symbols": list(self.targets(query)),
+                "preferred_doc_urls": list(self.guide_urls(query))}
 
 
 @lru_cache(maxsize=8)

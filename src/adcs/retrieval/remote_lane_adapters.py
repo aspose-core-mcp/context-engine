@@ -12,6 +12,7 @@ from urllib import error, request
 
 from adcs.indexing.embedding_provider import DeterministicLocalEmbeddingProvider, EmbeddingProvider
 from adcs.retrieval.models import QueryPlan, RetrievalFilterRoute
+from adcs.retrieval.profiles import profile_for
 from adcs.retrieval.retrieval_models import (
     LaneCandidate,
     RetrievalCandidateMetadata,
@@ -213,6 +214,20 @@ class OpenSearchLexicalLaneAdapter:
         seen_chunk_ids: set[str] = set()
         scored: list[tuple[int, float, RetrievalCandidateMetadata]] = []
         for route_index, route in enumerate(plan.filters.routes):
+            # Allow a matching guide into the candidate pool even when the user's
+            # wording differs from the guide. All route filters still apply.
+            match = {"match": {"text": {"query": plan.normalized_query}}}
+            profile = profile_for(route.product_id or "", route.programming_language or "")
+            guides = profile.guide_urls(plan.normalized_query) if profile else ()
+            clauses: dict[str, object] = {"must": [match]}
+            if guides and plan.intent != "release_notes":
+                clauses = {
+                    "should": [match, {"constant_score": {
+                        "filter": {"terms": {"canonical_url": list(guides)}},
+                        "boost": 20.0,
+                    }}],
+                    "minimum_should_match": 1,
+                }
             for index_alias in self._index_aliases:
                 status_code, body = _request_json(
                     url=f"{self._opensearch_url}/{index_alias}/_search",
@@ -221,15 +236,7 @@ class OpenSearchLexicalLaneAdapter:
                         "size": limit,
                         "query": {
                             "bool": {
-                                "must": [
-                                    {
-                                        "match": {
-                                            "text": {
-                                                "query": plan.normalized_query,
-                                            }
-                                        }
-                                    }
-                                ],
+                                **clauses,
                                 "filter": _to_opensearch_filters(
                                     route=route,
                                     strict_version=plan.filters.strict_version,
